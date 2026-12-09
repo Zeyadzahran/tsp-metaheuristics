@@ -1,0 +1,28 @@
+diff --git a/mealpy/physics_based/ESO.py b/mealpy/physics_based/ESO.py
+index 967c6e2..06c2930 100644
+--- a/mealpy/physics_based/ESO.py
++++ b/mealpy/physics_based/ESO.py
+@@ -78,7 +78,7 @@ class OriginalESO(Optimizer):
+             resistance = std_pos / peak_to_peak
+             # Identify ionized areas (promising regions)
+             # Calculate percentile threshold
+-            percentile_threshold = (resistance / 2) * 100
++            percentile_threshold = min((resistance / 2) * 100, 100.0)
+             # Find solutions better than percentile
+             fits = np.array([agent.target.fitness for agent in self.pop])
+             fitness_percentile = np.percentile(fits, percentile_threshold)
+diff --git a/mealpy/physics_based/EVO.py b/mealpy/physics_based/EVO.py
+index 8aef286..17bc52d 100644
+--- a/mealpy/physics_based/EVO.py
++++ b/mealpy/physics_based/EVO.py
+@@ -81,8 +81,8 @@ class OriginalEVO(Optimizer):
+             eb = np.mean(fit_list)
+             sl = (fit_list[idx] - self.g_best.target.fitness) / (self.g_worst.target.fitness - self.g_best.target.fitness + self.EPSILON)
+ 
+-            pos_new1 = self.pop[idx].solution.copy()
+-            pos_new2 = self.pop[idx].solution.copy()
++            pos_new1 = self.pop[idx].solution.astype(float)
++            pos_new2 = self.pop[idx].solution.astype(float)
+             if self.compare_fitness(eb, self.pop[idx].target.fitness, self.problem.minmax):
+                 if self.generator.random() > sl:
+                     a1_idx = self.generator.integers(self.problem.n_dims)
