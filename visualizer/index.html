@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TSP Race</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -15,7 +15,8 @@
   </div>
   <div class="bar-right">
     <div class="instances" role="tablist" aria-label="Problem instance"></div>
-    <button id="help" class="btn ghost" type="button">How to read</button>
+    <button id="theme" class="btn" type="button">Dark</button>
+    <button id="help" class="btn" type="button">How to read</button>
   </div>
 </header>
 
@@ -48,8 +49,7 @@
       <h2>The race</h2>
       <div class="key">
         <span><i class="k-line"></i>Best tour found so far</span>
-        <span><i class="k-new"></i>Edges changed in this step</span>
-        <span><i class="k-city"></i>City</span>
+        <span><i class="k-new"></i>Just changed</span>
       </div>
     </div>
     <div class="race" id="race"></div>
@@ -59,25 +59,23 @@
     <article class="panel wide">
       <header>
         <h2>Best tour length over time</h2>
-        <p>How fast each algorithm improves. Lower is better. The dotted line is the best possible tour.</p>
+        <p>Lower is better. Dotted line: the best possible tour.</p>
       </header>
       <div class="chart" id="conv"><canvas></canvas><div class="tip" hidden></div></div>
-      <div class="axis-note">Fitness evaluations, log scale</div>
     </article>
 
     <article class="panel">
       <header>
         <h2>Population diversity</h2>
-        <p>How different the 30 tours in each population are. At 0 they are all the same tour and the search has stopped exploring.</p>
+        <p>1 means all 30 tours differ, 0 means they are all the same.</p>
       </header>
       <div class="chart" id="div"><canvas></canvas><div class="tip" hidden></div></div>
-      <div class="axis-note">Fitness evaluations, log scale</div>
     </article>
 
     <article class="panel">
       <header>
         <h2>Where the population is</h2>
-        <p>Each dot is one of the 30 tours. Similar tours sit close together. The line traces where the group has moved.</p>
+        <p>Each dot is a tour. Close dots are similar tours.</p>
       </header>
       <div class="chart square" id="pop"><canvas></canvas></div>
       <div class="legend" id="pop-legend" aria-label="Show or hide an algorithm"></div>
@@ -85,10 +83,7 @@
   </section>
 </main>
 
-<footer class="foot">
-  <span id="foot-note"></span>
-  <span class="keys"><kbd>Space</kbd> play or pause <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step <kbd>R</kbd> restart <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> instance</span>
-</footer>
+<footer class="foot" id="foot-note"></footer>
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" hidden>
   <div class="intro-box">
@@ -109,7 +104,7 @@
     </div>
     <div class="intro-foot">
       <button id="start" class="btn primary" type="button">Start the race</button>
-      <span>The line under the timeline narrates what is happening while it plays.</span>
+      <span><kbd>Space</kbd> play or pause <kbd>&larr;</kbd><kbd>&rarr;</kbd> step <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> instance</span>
     </div>
   </div>
 </div>
@@ -119,7 +114,7 @@
   <p>Run <code>python record_viz.py</code> in the project folder, then reload this page.</p>
 </div>
 
-<script src="data.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

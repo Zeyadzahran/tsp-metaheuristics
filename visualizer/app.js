@@ -1,11 +1,8 @@
 // TSP Race: replays the recording in data.js (made by record_viz.py).
 
 const D = window.VIZ_DATA;
-// Fixed order, one color per algorithm. Validated (contrast, color-blind separation) on #161a21.
-const COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181"];
 const YEARS = { ESO: 2025, RIME: 2023, EVO: 2023, FLA: 2023, CoatiOA: 2023 };
 const FPS = 15;                    // recorded frames per second at 1x
-const C = { surface: "#161a21", bg: "#0e1116", grid: "#232934", axis: "#7f8998", text: "#e9ecf1", text2: "#b5bdc9" };
 const fmt = (x) => Math.round(x).toLocaleString("en-US");
 const short = (e) => (e >= 1000 ? (e / 1000).toFixed(e >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(Math.round(e)));
 const $ = (s) => document.querySelector(s);
@@ -16,7 +13,15 @@ if (!D) {
 }
 
 const ALGOS = D.algorithms;
-const COLOR = Object.fromEntries(ALGOS.map((a, i) => [a, COLORS[i]]));
+// Colors live in style.css (--s1..--s5, validated for each theme); canvases read them from there.
+const COLOR = {};
+const C = {};
+const cssVar = (a, i) => `var(--s${i + 1})`;
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+  ALGOS.forEach((a, i) => (COLOR[a] = v(`--s${i + 1}`)));
+  Object.assign(C, { surface: v("--surface"), grid: v("--line-soft"), axis: v("--muted"), text2: v("--text-2"), ink: v("--ink"), cross: v("--line") });
+}
 const LAST = D.evals.length - 1;
 const NAMES = Object.keys(D.instances);
 
@@ -75,7 +80,7 @@ NAMES.forEach((name) => {
 $("#maxfe").textContent = fmt(D.maxFE);
 $("#scrub").max = LAST;
 $("#foot-note").textContent =
-  `One recorded run per algorithm (seed ${D.seed}, population ${D.popSize}). The statistics over 30 runs are in results/.`;
+  `One recorded run per algorithm (seed ${D.seed}). Statistics over 30 runs are in the project's results folder.`;
 
 const ticks = $("#ticks");
 [D.evals[0], 100, 1000, 10000, D.maxFE].forEach((e) => {
@@ -87,10 +92,10 @@ const ticks = $("#ticks");
 
 /* ---------- race cards ---------- */
 const cards = {};
-ALGOS.forEach((a) => {
+ALGOS.forEach((a, n) => {
   const el = document.createElement("article");
   el.className = "card";
-  el.style.setProperty("--c", COLOR[a]);
+  el.style.setProperty("--c", cssVar(a, n));
   el.innerHTML = `
     <div class="top">
       <div class="name"><span class="swatch"></span>${a}<span class="year">${YEARS[a] || ""}</span></div>
@@ -98,14 +103,14 @@ ALGOS.forEach((a) => {
     </div>
     <div class="map"><canvas></canvas></div>
     <div class="stats">
-      <span class="stat-label">Tour length</span><span class="stat-label r">Above optimum</span>
-      <span class="len"></span><span class="gap"></span>
+      <div class="len"><small>Tour length</small><span></span></div>
+      <span class="gap"></span>
     </div>
     <div class="since"></div>`;
   $("#race").appendChild(el);
   cards[a] = {
     el, canvas: el.querySelector("canvas"), rank: el.querySelector(".rank"),
-    len: el.querySelector(".len"), gap: el.querySelector(".gap"), since: el.querySelector(".since"),
+    len: el.querySelector(".len span"), gap: el.querySelector(".gap"), since: el.querySelector(".since"),
   };
 });
 
@@ -136,7 +141,7 @@ function drawMap(a, i) {
   if (i > 0) {
     const prev = inst().runs[a].tour[i - 1];
     const old = new Set(prev.map((c, k) => edgeKey(c, prev[(k + 1) % prev.length])));
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4;
     ctx.beginPath();
     tour.forEach((c, k) => {
       const d = tour[(k + 1) % tour.length];
@@ -145,7 +150,7 @@ function drawMap(a, i) {
     ctx.stroke();
   }
 
-  ctx.fillStyle = C.text2;
+  ctx.fillStyle = C.axis;
   for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill(); }
 }
 
@@ -160,7 +165,7 @@ function updateCards(i) {
     const L = inst().runs[a].length[i], c = cards[a];
     const rank = order.findIndex((b) => inst().runs[b].length[i] === L);
     c.len.textContent = fmt(L);
-    c.gap.textContent = `${((L - opt) / opt * 100).toFixed(1)}%`;
+    c.gap.textContent = `+${((L - opt) / opt * 100).toFixed(0)}% vs optimum`;
     c.rank.textContent = i === 0 ? "Tied" : ORD[rank];
     c.el.classList.toggle("lead", rank === 0 && i > 0);
     const k = lastImprovement(a, i);
@@ -261,7 +266,7 @@ function drawLines(chart) {
   if (state.hover?.chart === chart) {
     const hf = Math.max(0, Math.min(Math.round(chart.xToFrame(state.hover.x)), i));
     const x = X(hf);
-    ctx.strokeStyle = "#4a5260"; ctx.lineWidth = 1;
+    ctx.strokeStyle = C.axis; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, h - M.b); ctx.stroke();
     tip.innerHTML = `<div class="h">after ${fmt(D.evals[hf])} evaluations</div>` +
       [...ALGOS].sort((p, q) => series[p][hf] - series[q][hf])
@@ -286,18 +291,11 @@ const divc = lineChart($("#div"), () => ({
   yMin: 0, yMax: 1, ref: null, yFmt: (v, exact) => (exact ? v.toFixed(3) : v.toFixed(2)),
 }));
 
-// Legends under the two line charts, so identity never depends on color alone
-["#conv", "#div"].forEach((sel) => {
-  const lg = document.createElement("div");
-  lg.className = "legend";
-  lg.innerHTML = ALGOS.map((a) => `<span style="--c:${COLOR[a]}"><i></i>${a}</span>`).join("");
-  $(sel).nextElementSibling.after(lg);
-});
 
 /* ---------- population map ---------- */
-ALGOS.forEach((a) => {
+ALGOS.forEach((a, n) => {
   const b = document.createElement("button");
-  b.type = "button"; b.style.setProperty("--c", COLOR[a]);
+  b.type = "button"; b.style.setProperty("--c", cssVar(a, n));
   b.innerHTML = `<i></i>${a}`;
   b.title = `Show or hide ${a}`;
   b.onclick = () => { state.hidden.has(a) ? state.hidden.delete(a) : state.hidden.add(a); b.classList.toggle("off"); render(); };
@@ -402,6 +400,21 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "r" || e.key === "R") { setFrame(0); play(); }
   else if (NAMES[+e.key - 1]) setInstance(NAMES[+e.key - 1]);
 });
+
+/* ---------- theme ---------- */
+function setTheme(mode) {
+  if (mode === "dark") document.documentElement.dataset.theme = "dark";
+  else delete document.documentElement.dataset.theme;
+  $("#theme").textContent = mode === "dark" ? "Light" : "Dark";
+  try { localStorage.setItem("tsp-race-theme", mode); } catch {}
+  readTheme();
+  render();
+}
+$("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+let savedTheme = "light";
+try { savedTheme = localStorage.getItem("tsp-race-theme") || "light"; } catch {}
+readTheme();
+if (savedTheme === "dark") setTheme("dark");
 
 new ResizeObserver(() => render()).observe(document.body);
 setInstance(state.inst);
