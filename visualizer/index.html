@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TSP Race</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -83,20 +83,17 @@
 
   <section class="timeline">
     <div class="tl-head">
-      <h2>Timeline</h2>
-      <p>Drag across the chart to move through the search, or jump to a key moment.</p>
+      <h2 title="Drag across the chart to move through the search, or click a key moment.">Timeline</h2>
+      <div class="moments" id="moments" aria-label="Key moments"></div>
     </div>
-    <div class="moments" id="moments" aria-label="Key moments"></div>
 
     <div class="chart" id="conv">
       <canvas></canvas>
       <div class="tip" hidden></div>
     </div>
-    <p class="chart-note">Best tour length of each algorithm, lower is better. The dotted line is the best possible tour.</p>
   </section>
 </main>
 
-<footer class="foot" id="foot-note"></footer>
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" hidden>
   <div class="intro-box">
@@ -117,6 +114,7 @@
     </div>
     <div class="intro-foot">
       <button id="start" class="btn primary" type="button">Start the race</button>
+      <span id="foot-note"></span>
       <span><kbd>Space</kbd> play or pause <kbd>&larr;</kbd><kbd>&rarr;</kbd> step <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> instance</span>
     </div>
   </div>
@@ -127,7 +125,7 @@
   <p>Run <code>python record_viz.py</code> in the project folder, then reload this page.</p>
 </div>
 
-<script src="data.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="data.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

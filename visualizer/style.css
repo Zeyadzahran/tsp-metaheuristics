@@ -54,7 +54,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* ---------- header ---------- */
-.bar { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px var(--pad) 0; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 16px var(--pad) 0; }
 .brand h1 { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
 .brand h1::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 5px solid var(--ink); }
 .brand p { margin-top: 3px; font-size: 13.5px; color: var(--muted); }
@@ -81,7 +81,7 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 
 /* ---------- transport bar: controls + live narration, always near the top ---------- */
 .transport {
-  margin: 18px var(--pad) 0; padding: 10px 12px 10px 10px; border-radius: var(--radius);
+  margin: 14px var(--pad) 0; padding: 10px 12px 10px 10px; border-radius: var(--radius);
   background: #15181d; color: #c9ced6;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px;
 }
@@ -107,12 +107,12 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 
 /* ---------- layout ---------- */
 .layout {
-  flex: 1; padding: 16px var(--pad) 24px;
+  flex: 1; padding: 14px var(--pad) 16px;
   display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "stage board" "time time"; gap: var(--gap);
 }
 .stage { grid-area: stage; display: flex; flex-direction: column; min-width: 0; }
 .board { grid-area: board; display: flex; flex-direction: column; }
-.timeline { grid-area: time; padding: 16px 18px 14px; min-width: 0; }
+.timeline { grid-area: time; padding: 12px 16px 8px; min-width: 0; }
 
 /* ---------- stage ---------- */
 .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px 12px; flex-wrap: wrap; }
@@ -151,7 +151,7 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 .board h2 { font-size: 15px; font-weight: 700; }
 .board header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .rows { position: relative; height: calc(var(--row) * 5); margin: 0 8px 10px; }
-.rows::before { content: ""; position: absolute; left: 22px; top: 30px; bottom: 36px; width: 5px; border-radius: 3px; background: var(--ink); }
+.rows::before { content: ""; position: absolute; left: 22px; top: calc((var(--row) - 6px) / 2); bottom: calc(var(--row) / 2 + 3px); width: 5px; border-radius: 3px; background: var(--ink); }
 .row {
   position: absolute; left: 0; right: 0; height: calc(var(--row) - 6px); top: 0;
   display: grid; grid-template-columns: 30px 1fr 84px; grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 3px;
@@ -182,8 +182,8 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 .mapkey .st.big { width: 16px; height: 16px; border-width: 3px; margin: 0 5px; }
 
 /* ---------- timeline ---------- */
-.tl-head h2 { font-size: 15px; font-weight: 700; }
-.tl-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tl-head { display: flex; align-items: center; gap: 14px; }
+.tl-head h2 { font-size: 15px; font-weight: 700; flex: none; cursor: help; }
 .player { display: flex; align-items: center; gap: 8px; }
 .speeds { display: flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
 .speeds button { border: 0; background: var(--surface); padding: 8px 9px; font-family: var(--mono); font-size: 12px; color: var(--muted); cursor: pointer; }
@@ -193,7 +193,7 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 .readout b { font-family: var(--mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .readout span { font-size: 12.5px; color: var(--muted); }
 
-.moments { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
+.moments { display: flex; flex-wrap: wrap; gap: 6px; }
 .moments button {
   display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface);
   border-radius: 999px; padding: 5px 12px 5px 6px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s, background .2s;
@@ -231,13 +231,31 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 .intro-grid section { border-top: 2px solid var(--line); padding-top: 14px; }
 .intro-grid h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
 .intro-grid p { font-size: 13.5px; line-height: 1.65; color: var(--text-2); }
-.intro-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.intro-foot { display: flex; align-items: center; justify-content: flex-start; gap: 16px; margin-top: 26px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 kbd { font-family: var(--mono); font-size: 11px; background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--text-2); margin: 0 2px; }
 
 .empty { position: fixed; inset: 0; display: grid; place-content: center; gap: 8px; text-align: center; background: var(--bg); }
 .empty code { font-family: var(--mono); background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
 
 /* ---------- responsive ---------- */
+/* ---------- one screen: stage + standings + timeline all visible, no scrolling ---------- */
+@media (min-width: 1001px) and (min-height: 640px) {
+  body { height: 100dvh; overflow: hidden; }
+  .layout { min-height: 0; grid-template-rows: minmax(0, 1fr) clamp(200px, 28vh, 290px); }
+  .stage, .board { min-height: 0; overflow: hidden; }
+  .stage-body { height: auto; flex: 1; min-height: 0; }
+  .timeline { display: flex; flex-direction: column; min-height: 0; }
+  .chart { flex: 1; height: auto; min-height: 0; }
+}
+@media (min-width: 1001px) and (max-height: 999px) {
+  :root { --row: 54px; }
+  .mapkey, .board header p { display: none; }
+  .board header { padding-bottom: 6px; }
+  .stage-head { padding: 10px 14px 8px; }
+  .stage-stats { padding: 8px 16px 10px; }
+  .stage-stats b { font-size: 17px; }
+  .brand p { display: none; }
+}
 @media (max-width: 1000px) {
   :root { --pad: 16px; }
   .transport { grid-template-columns: 1fr; }
