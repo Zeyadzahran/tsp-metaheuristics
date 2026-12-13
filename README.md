@@ -2,6 +2,20 @@
 
 This project compares five recent algorithms from Mealpy on the Travelling Salesman Problem: ESO (2025), RIME, EVO, FLA and CoatiOA (all 2023). It uses three TSPLIB instances with known optimal tours: eil51, berlin52 and kroA100.
 
+**Live visualizer:** https://zeyadzahran.github.io/tsp-metaheuristics/visualizer/
+
+## Visualizer
+
+The visualizer replays one recorded run of each algorithm side by side: the best tour each one has found, how fast its tour length drops, how diverse its population stays, and where the population moves. It is a static page, so it also opens offline by double-clicking `visualizer/index.html`.
+
+To record it again (for example after changing the settings in `main.py`):
+
+```sh
+python record_viz.py
+```
+
+Each finished run is cached in `visualizer/.cache/`, so later runs only redo what changed. Delete that folder to record from scratch.
+
 ## Run
 
 ```sh
@@ -16,6 +30,8 @@ python main.py                   # or: python main.py berlin52
 - `tsp.py` reads a TSPLIB file, turns a solution into a tour and computes its length.
 - `main.py` holds the settings and runs every algorithm on every instance.
 - `analysis.py` builds the Best/Mean/Worst/Std table, runs the Wilcoxon test and draws the figures.
+- `record_viz.py` records one run of every algorithm for the visualizer.
+- `visualizer/` holds the visualizer page (`index.html`, `style.css`, `app.js`) and the recording (`data.js`).
 - `data/` contains the three TSPLIB instances.
 - `results/` gets, for each instance, the final length of every run (`_runs.csv`), the Best/Mean/Worst/Std table (`_summary.csv`), the Wilcoxon tests (`_wilcoxon.csv`), the convergence curves, a boxplot of the final lengths and the best tour found.
 
