@@ -82,7 +82,7 @@ function moments() {
   let prev = null;
   for (let i = start; i <= LAST; i++) {
     const L = ranking(i)[0];
-    if (L !== prev) { leads.push({ f: i, a: L, text: `${L} takes the lead` }); prev = L; }
+    if (L !== prev) { leads.push({ f: i, a: L, text: `${L} leads` }); prev = L; }
   }
   const keep = leads.length <= 3 ? leads : [leads[0], ...leads.slice(-2)];
   out.push(...keep);
@@ -90,13 +90,13 @@ function moments() {
   // one event per algorithm: it stops improving, or its population collapses
   ALGOS.forEach((a) => {
     const k = lastImprovement(a, LAST);
-    if (D.evals[k] < D.maxFE / 2) { out.push({ f: k, a, text: `${a} stops improving` }); return; }
+    if (D.evals[k] < D.maxFE / 2) { out.push({ f: k, a, text: `${a} stalls` }); return; }
     const c = R[a].diversity.findIndex((d) => d < 0.05);
-    if (c > 0) out.push({ f: c, a, text: `${a}: all 30 tours alike` });
+    if (c > 0) out.push({ f: c, a, text: `${a} converges` });
   });
 
   const winner = ranking(LAST)[0];
-  out.push({ f: LAST, a: winner, text: `Finish: ${winner} wins` });
+  out.push({ f: LAST, a: winner, text: `Finish` });
   out.sort((p, q) => p.f - q.f);
   return (momentCache[state.inst] = out);
 }
@@ -197,7 +197,7 @@ function renderStandings(i) {
     row.el.style.transform = `translateY(calc(var(--row) * ${r}))`;
     row.pos.textContent = i === 0 ? "=" : r + 1;
     row.val.innerHTML = `${fmt(len(a, i))} <em>+${gapPct(a, i).toFixed(0)}%</em>`;
-    row.el.classList.toggle("on", a === sh);
+    row.el.classList.toggle("on", a === sh && (i > 0 || state.pinned === a));
     row.el.classList.toggle("first", r === 0 && i > 0);
     drawSpark(a, i);
   });
@@ -221,7 +221,7 @@ function mapTransform(w, h, pad) {
 const edgeKey = (a, b) => (a < b ? a * 1000 + b : b * 1000 + a);
 
 /* ---------- stage: tour / population / diversity ---------- */
-function drawTour(ctx, w, h, a, i) {
+function drawTour(ctx, w, h, a, i, color = COLOR[a]) {
   const P = mapTransform(w, h, 34), pts = inst().cities.map(P);
   const tour = inst().runs[a].tour[i];
   const prev = i > 0 ? inst().runs[a].tour[i - 1] : tour;
@@ -232,7 +232,7 @@ function drawTour(ctx, w, h, a, i) {
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   const path = () => { ctx.beginPath(); tour.forEach((c, k) => (k ? ctx.lineTo(...pts[c]) : ctx.moveTo(...pts[c]))); ctx.closePath(); };
   path(); ctx.strokeStyle = C.map; ctx.lineWidth = big ? 9 : 7; ctx.stroke();
-  path(); ctx.strokeStyle = COLOR[a]; ctx.lineWidth = big ? 5 : 3.6; ctx.stroke();
+  path(); ctx.strokeStyle = color; ctx.lineWidth = big ? 5 : 3.6; ctx.stroke();
 
   // edges changed since the previous snapshot: "under construction"
   ctx.setLineDash([7, 6]); ctx.strokeStyle = C.ink; ctx.lineWidth = big ? 2.6 : 2.2;
@@ -285,9 +285,11 @@ function stageNote(a, i) {
 }
 
 function renderStage(i) {
-  const a = shown(i), n = ALGOS.indexOf(a);
-  document.querySelector(".stage").style.setProperty("--c", cssVar(n));
-  $("#stage-name").textContent = a;
+  const a = shown(i), n = ALGOS.indexOf(a), tied = i === 0 && !state.pinned;
+  const stage = document.querySelector(".stage");
+  stage.style.setProperty("--c", cssVar(n));
+  stage.classList.toggle("tied", tied);
+  $("#stage-name").textContent = tied ? "All five, tied" : a;
   $("#stage-year").textContent = YEARS[a] || "";
   const f = $("#follow");
   f.className = state.pinned ? "pill" : "pill live";
@@ -306,12 +308,12 @@ function renderStage(i) {
   stageChart.tip.hidden = true;
   const { ctx, w, h } = fit(canvas);
   ctx.clearRect(0, 0, w, h);
-  if (state.tab === "tour") drawTour(ctx, w, h, a, i);
+  if (state.tab === "tour") drawTour(ctx, w, h, a, i, tied ? C.text2 : COLOR[a]);
   else drawPopulation(ctx, w, h, a, i);
 }
 
 /* ---------- line charts ---------- */
-const M = { l: 62, r: 18, t: 14, b: 26 };
+const M = { l: 62, r: 18, t: 26, b: 26 };
 function makeChart(canvas, tip, opts, seekable) {
   const chart = { canvas, tip, opts };
   const xAt = (ev) => ev.clientX - canvas.getBoundingClientRect().left;
@@ -362,11 +364,9 @@ function drawLines(chart, i) {
 
   // key-moment ticks along the top
   if (playhead) {
-    moments().forEach((m) => {
-      const x = X(m.f);
-      ctx.strokeStyle = m.f <= i ? C.text2 : C.grid; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, h - M.b); ctx.stroke();
-    });
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    moments().forEach((m) => { const x = X(m.f); ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, h - M.b); ctx.stroke(); });
+    ctx.setLineDash([]);
   }
 
   // the lines; the stage algorithm drawn last and thicker
@@ -386,10 +386,17 @@ function drawLines(chart, i) {
   });
 
   if (playhead) {
-    const x = X(f);
+    // the moments as stations on a line across the top; the travelled part is solid
+    const ry = 9, x = X(f);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(M.l, ry); ctx.lineTo(w - M.r, ry); ctx.stroke();
+    ctx.strokeStyle = C.ink;
+    ctx.beginPath(); ctx.moveTo(M.l, ry); ctx.lineTo(x, ry); ctx.stroke();
+    moments().forEach((m) => station(ctx, X(m.f), ry, 5, m.f <= f ? COLOR[m.a] : C.axis, 2.5));
     ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(x, M.t - 6); ctx.lineTo(x, h - M.b); ctx.stroke();
-    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, M.t - 6, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x, ry); ctx.lineTo(x, h - M.b); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, ry, 5.5, 0, Math.PI * 2); ctx.fill();
   }
 
   // hover tooltip

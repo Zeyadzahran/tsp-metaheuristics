@@ -79,17 +79,31 @@ h1, h2, h3, p { margin: 0; }
 .btn.primary:hover { opacity: .9; background: var(--ink); }
 button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 
-.caption {
-  margin: 18px var(--pad) 0; padding: 13px 18px 13px 16px; min-height: 52px; border-radius: var(--radius);
-  background: #15181d; color: #c9ced6; font-size: 14.5px; line-height: 1.6; display: flex; gap: 14px; align-items: baseline;
+/* ---------- transport bar: controls + live narration, always near the top ---------- */
+.transport {
+  margin: 18px var(--pad) 0; padding: 10px 12px 10px 10px; border-radius: var(--radius);
+  background: #15181d; color: #c9ced6;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px;
 }
+:root[data-theme="dark"] .transport { background: var(--surface-3); }
+.transport .btn { background: transparent; color: #e9ecf1; border-color: #3a404b; box-shadow: none; }
+.transport .btn:hover { background: #262b33; }
+.transport .btn.primary { background: #f2f4f7; color: #15181d; border-color: #f2f4f7; }
+.transport .btn.primary:hover { background: #ffffff; opacity: 1; }
+.transport .speeds { border-color: #3a404b; }
+.transport .speeds button { background: transparent; color: #8d95a2; }
+.transport .speeds button + button { border-left-color: #3a404b; }
+.transport .speeds button.on { background: #2b313a; color: #ffffff; }
+.caption { display: flex; gap: 12px; align-items: baseline; font-size: 14px; line-height: 1.55; min-height: 44px; align-items: center; }
 .caption::before {
-  content: "NOW"; flex: none; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 1px;
-  color: #15181d; background: #f2f4f7; border-radius: 5px; padding: 2px 7px; position: relative; top: -1px;
+  content: "NOW"; flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 1px;
+  color: #15181d; background: #f2f4f7; border-radius: 5px; padding: 2px 7px;
 }
 .caption b { color: #ffffff; font-weight: 700; }
-:root[data-theme="dark"] .caption { background: var(--surface-3); }
 .caption .tag { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin: 0 5px 1px 0; vertical-align: middle; }
+.transport .readout { flex-direction: column; align-items: flex-end; gap: 0; padding-left: 16px; border-left: 1px solid #333943; }
+.transport .readout b { color: #ffffff; line-height: 1.2; }
+.transport .readout span { color: #8d95a2; font-size: 11.5px; }
 
 /* ---------- layout ---------- */
 .layout {
@@ -104,7 +118,9 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px 12px; flex-wrap: wrap; }
 .who { display: flex; align-items: center; gap: 10px; }
 .who .swatch { display: none; }
-.who h2 { font-size: 17px; font-weight: 900; color: #fff; background: var(--c); border-radius: 999px; padding: 4px 16px; letter-spacing: 0.2px; }
+.who h2 { font-size: 17px; font-weight: 900; color: #fff; background: var(--c); border-radius: 999px; padding: 4px 16px; letter-spacing: 0.2px; transition: background .4s; }
+.stage.tied .who h2 { background: var(--ink); color: var(--surface); }
+.stage.tied #follow, .stage.tied .year { display: none; }
 .who .year { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .pill {
   border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 3px 10px;
@@ -117,7 +133,7 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 .tabs button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(20 23 28 / .1); }
 
 .stage-body {
-  position: relative; margin: 0 16px; height: clamp(360px, 50vh, 540px); border-radius: var(--radius-sm); overflow: hidden;
+  position: relative; margin: 0 16px; height: clamp(320px, 46vh, 520px); border-radius: var(--radius-sm); overflow: hidden;
   background-color: var(--map); background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); background-size: 16px 16px;
 }
 .stage-body canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -166,13 +182,14 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 .mapkey .st.big { width: 16px; height: 16px; border-width: 3px; margin: 0 5px; }
 
 /* ---------- timeline ---------- */
-.tl-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.tl-head h2 { font-size: 15px; font-weight: 700; }
+.tl-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .player { display: flex; align-items: center; gap: 8px; }
 .speeds { display: flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
-.speeds button { border: 0; background: var(--surface); padding: 9px 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); cursor: pointer; }
+.speeds button { border: 0; background: var(--surface); padding: 8px 9px; font-family: var(--mono); font-size: 12px; color: var(--muted); cursor: pointer; }
 .speeds button + button { border-left: 1px solid var(--line); }
 .speeds button.on { background: var(--surface-3); color: var(--text); font-weight: 600; }
-.readout { display: flex; align-items: baseline; gap: 8px; }
+.readout { display: flex; }
 .readout b { font-family: var(--mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .readout span { font-size: 12.5px; color: var(--muted); }
 
@@ -189,7 +206,7 @@ button:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 .moments button:hover { background: var(--surface-2); }
 :root[data-theme="dark"] .moments button.passed { border-color: #3a4250; }
 
-.chart { position: relative; height: 270px; margin-top: 6px; }
+.chart { position: relative; height: 240px; margin-top: 8px; }
 .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
 .chart-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
@@ -223,6 +240,8 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--surface-2); b
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
   :root { --pad: 16px; }
+  .transport { grid-template-columns: 1fr; }
+  .transport .readout { align-items: flex-start; border-left: 0; padding-left: 0; }
   .bar { flex-direction: column; align-items: flex-start; }
   .layout { grid-template-columns: 1fr; grid-template-areas: "stage" "board" "time"; }
   .stage-stats { grid-template-columns: repeat(2, 1fr); row-gap: 10px; }

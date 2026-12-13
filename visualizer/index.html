@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TSP Race</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -20,7 +20,23 @@
   </div>
 </header>
 
-<p class="caption" id="caption" aria-live="polite"></p>
+<section class="transport" aria-label="Playback">
+  <div class="player">
+    <button id="play" class="btn primary" type="button" title="Space">Play</button>
+    <button id="restart" class="btn" type="button" title="R">Restart</button>
+    <div class="speeds" role="group" aria-label="Playback speed">
+      <button type="button" data-speed="0.5">0.5x</button>
+      <button type="button" data-speed="1" class="on">1x</button>
+      <button type="button" data-speed="2">2x</button>
+      <button type="button" data-speed="4">4x</button>
+    </div>
+  </div>
+  <p class="caption" id="caption" aria-live="polite"></p>
+  <div class="readout">
+    <b id="evals">30</b>
+    <span>of <span id="maxfe">50,000</span> evaluations</span>
+  </div>
+</section>
 
 <main class="layout">
   <section class="stage">
@@ -67,29 +83,16 @@
 
   <section class="timeline">
     <div class="tl-head">
-      <div class="player">
-        <button id="play" class="btn primary" type="button">Play</button>
-        <button id="restart" class="btn" type="button">Restart</button>
-        <div class="speeds" role="group" aria-label="Playback speed">
-          <button type="button" data-speed="0.5">0.5x</button>
-          <button type="button" data-speed="1" class="on">1x</button>
-          <button type="button" data-speed="2">2x</button>
-          <button type="button" data-speed="4">4x</button>
-        </div>
-      </div>
-      <div class="readout">
-        <b id="evals">30</b>
-        <span>of <span id="maxfe">50,000</span> evaluations</span>
-      </div>
+      <h2>Timeline</h2>
+      <p>Drag across the chart to move through the search, or jump to a key moment.</p>
     </div>
-
     <div class="moments" id="moments" aria-label="Key moments"></div>
 
     <div class="chart" id="conv">
       <canvas></canvas>
       <div class="tip" hidden></div>
     </div>
-    <p class="chart-note">Best tour length of each algorithm. Drag across the chart to move through time. The dotted line is the best possible tour.</p>
+    <p class="chart-note">Best tour length of each algorithm, lower is better. The dotted line is the best possible tour.</p>
   </section>
 </main>
 
@@ -109,7 +112,7 @@
       </section>
       <section>
         <h3>What to watch</h3>
-        <p>A good algorithm untangles its tour and its length keeps falling. When an algorithm's population becomes 30 copies of the same tour, it stops improving. The key moments under the controls jump straight to these events.</p>
+        <p>A good algorithm untangles its tour and its length keeps falling. When an algorithm's population becomes 30 copies of the same tour, it stops improving. The key moments in the timeline jump straight to these events.</p>
       </section>
     </div>
     <div class="intro-foot">
@@ -124,7 +127,7 @@
   <p>Run <code>python record_viz.py</code> in the project folder, then reload this page.</p>
 </div>
 
-<script src="data.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="data.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
