@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TSP Race</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -20,66 +20,76 @@
   </div>
 </header>
 
-<section class="progress">
-  <div class="player">
-    <button id="play" class="btn primary" type="button">Play</button>
-    <button id="restart" class="btn" type="button">Restart</button>
-    <div class="speeds" role="group" aria-label="Playback speed">
-      <button type="button" data-speed="0.5">0.5x</button>
-      <button type="button" data-speed="1" class="on">1x</button>
-      <button type="button" data-speed="2">2x</button>
-      <button type="button" data-speed="4">4x</button>
-    </div>
-  </div>
-  <div class="readout">
-    <span class="label">Evaluations used</span>
-    <span class="value"><span id="evals">30</span><span class="of"> / <span id="maxfe">50,000</span></span></span>
-  </div>
-  <div class="track">
-    <input id="scrub" type="range" min="0" max="179" step="0.01" value="0" aria-label="Search progress">
-    <div class="ticks" id="ticks"></div>
-  </div>
-</section>
-
 <p class="caption" id="caption" aria-live="polite"></p>
 
-<main>
-  <section class="block">
-    <div class="block-head">
-      <h2>The race</h2>
-      <div class="key">
-        <span><i class="k-line"></i>Best tour found so far</span>
-        <span><i class="k-new"></i>Just changed</span>
+<main class="layout">
+  <section class="stage">
+    <header class="stage-head">
+      <div class="who">
+        <span class="swatch" id="stage-swatch"></span>
+        <h2 id="stage-name">RIME</h2>
+        <span class="year" id="stage-year"></span>
+        <button id="follow" class="pill" type="button"></button>
       </div>
+      <div class="tabs" role="tablist" aria-label="Stage view">
+        <button type="button" data-tab="tour" class="on">Tour</button>
+        <button type="button" data-tab="population">Population</button>
+        <button type="button" data-tab="diversity">Diversity</button>
+      </div>
+    </header>
+    <div class="stage-body">
+      <canvas id="stage-canvas"></canvas>
+      <div class="tip" id="stage-tip" hidden></div>
+      <p class="stage-note" id="stage-note"></p>
     </div>
-    <div class="race" id="race"></div>
+    <div class="stage-stats">
+      <div><span>Tour length</span><b id="st-len"></b></div>
+      <div><span>Above the optimum</span><b id="st-gap"></b></div>
+      <div><span>Last improved</span><b id="st-since"></b></div>
+      <div><span>Population diversity</span><b id="st-div"></b></div>
+    </div>
   </section>
 
-  <section class="panels">
-    <article class="panel wide">
-      <header>
-        <h2>Best tour length over time</h2>
-        <p>Lower is better. Dotted line: the best possible tour.</p>
-      </header>
-      <div class="chart" id="conv"><canvas></canvas><div class="tip" hidden></div></div>
-    </article>
+  <aside class="board">
+    <header>
+      <h2>Standings</h2>
+      <p>Click an algorithm to put it on the stage.</p>
+    </header>
+    <div class="rows" id="rows"></div>
+    <div class="mapkey">
+      <h3>Reading the map</h3>
+      <div><span class="ln"></span>Best tour found so far</div>
+      <div><span class="dash"></span>Edges changed in this step</div>
+      <div><span class="st"></span>City</div>
+      <div><span class="st big"></span>Where the tour starts</div>
+    </div>
+  </aside>
 
-    <article class="panel">
-      <header>
-        <h2>Population diversity</h2>
-        <p>1 means all 30 tours differ, 0 means they are all the same.</p>
-      </header>
-      <div class="chart" id="div"><canvas></canvas><div class="tip" hidden></div></div>
-    </article>
+  <section class="timeline">
+    <div class="tl-head">
+      <div class="player">
+        <button id="play" class="btn primary" type="button">Play</button>
+        <button id="restart" class="btn" type="button">Restart</button>
+        <div class="speeds" role="group" aria-label="Playback speed">
+          <button type="button" data-speed="0.5">0.5x</button>
+          <button type="button" data-speed="1" class="on">1x</button>
+          <button type="button" data-speed="2">2x</button>
+          <button type="button" data-speed="4">4x</button>
+        </div>
+      </div>
+      <div class="readout">
+        <b id="evals">30</b>
+        <span>of <span id="maxfe">50,000</span> evaluations</span>
+      </div>
+    </div>
 
-    <article class="panel">
-      <header>
-        <h2>Where the population is</h2>
-        <p>Each dot is a tour. Close dots are similar tours.</p>
-      </header>
-      <div class="chart square" id="pop"><canvas></canvas></div>
-      <div class="legend" id="pop-legend" aria-label="Show or hide an algorithm"></div>
-    </article>
+    <div class="moments" id="moments" aria-label="Key moments"></div>
+
+    <div class="chart" id="conv">
+      <canvas></canvas>
+      <div class="tip" hidden></div>
+    </div>
+    <p class="chart-note">Best tour length of each algorithm. Drag across the chart to move through time. The dotted line is the best possible tour.</p>
   </section>
 </main>
 
@@ -95,11 +105,11 @@
       </section>
       <section>
         <h3>The race</h3>
-        <p>Five recent algorithms start from the same 30 random tours and get the same budget of 50,000 tour evaluations. Each card shows the best tour one algorithm has found so far.</p>
+        <p>Five recent algorithms start from the same 30 random tours and get the same budget of 50,000 tour evaluations. The big map shows the best tour of the current leader. The standings re-order as they overtake each other.</p>
       </section>
       <section>
         <h3>What to watch</h3>
-        <p>A good algorithm untangles its tour: crossing lines disappear and the length falls toward the optimum. When diversity drops to 0, every tour in the population is the same and that algorithm stops improving.</p>
+        <p>A good algorithm untangles its tour and its length keeps falling. When an algorithm's population becomes 30 copies of the same tour, it stops improving. The key moments under the controls jump straight to these events.</p>
       </section>
     </div>
     <div class="intro-foot">
@@ -114,7 +124,7 @@
   <p>Run <code>python record_viz.py</code> in the project folder, then reload this page.</p>
 </div>
 
-<script src="data.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="data.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
