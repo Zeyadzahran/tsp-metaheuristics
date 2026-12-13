@@ -324,10 +324,10 @@ function makeChart(canvas, tip, opts, seekable) {
   });
   canvas.addEventListener("pointermove", (ev) => {
     if (state.dragging && seekable) { seek(ev); return; }
-    state.hover = { chart, x: xAt(ev) }; render();
+    state.hover = { chart, x: xAt(ev) }; render(true);
   });
   canvas.addEventListener("pointerup", () => { state.dragging = false; });
-  canvas.addEventListener("pointerleave", () => { state.hover = null; render(); });
+  canvas.addEventListener("pointerleave", () => { state.hover = null; render(true); });
   return chart;
 }
 
@@ -433,15 +433,23 @@ const stageChart = makeChart($("#stage-canvas"), $("#stage-tip"), () => ({
 }), false);
 
 /* ---------- render + playback ---------- */
-function render() {
+// Everything except the timeline chart only changes when the snapshot (or a setting) changes,
+// so during playback most frames redraw just the chart and the counter.
+let lastKey = "", redraws = 0;
+function render(force = false) {
   const i = idx();
   $("#evals").textContent = fmt(evalAt(state.frame));
-  $("#caption").innerHTML = `<span>${narrate(i)}</span>`;
-  renderStandings(i);
-  renderStage(i);
-  renderMoments(i);
+  const key = [state.inst, i, state.tab, state.pinned, redraws].join("|");
+  if (force || key !== lastKey) {
+    lastKey = key;
+    $("#caption").innerHTML = `<span>${narrate(i)}</span>`;
+    renderStandings(i);
+    renderStage(i);
+    renderMoments(i);
+  }
   drawLines(conv, i);
 }
+const redrawAll = () => { redraws++; render(); };
 function setFrame(f) { state.frame = Math.max(0, Math.min(LAST, f)); render(); }
 function setInstance(name) {
   state.inst = name;
@@ -504,7 +512,7 @@ function setTheme(mode) {
   $("#theme").textContent = mode === "dark" ? "Light" : "Dark";
   try { localStorage.setItem("tsp-race-theme", mode); } catch {}
   readTheme();
-  render();
+  redrawAll();
 }
 $("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
@@ -513,7 +521,7 @@ readTheme();
 let saved = "light";
 try { saved = localStorage.getItem("tsp-race-theme") || "light"; } catch {}
 if (saved === "dark") { document.documentElement.dataset.theme = "dark"; $("#theme").textContent = "Light"; readTheme(); }
-new ResizeObserver(() => render()).observe(document.body);
+new ResizeObserver(() => redrawAll()).observe(document.body);
 setInstance(state.inst);
 let seen = false;
 try { seen = localStorage.getItem("tsp-race-intro") === "seen"; } catch {}
